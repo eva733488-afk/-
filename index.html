@@ -1,0 +1,1032 @@
+:: StoryTitle
+留學生在台灣的生活
+
+:: StoryData
+{
+  "ifid": "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
+  "format": "SugarCube",
+  "format-version": "2.36.1",
+  "start": "Start"
+}
+
+:: StoryInit
+<<set $score = 0>>
+<<set $energy = 0>>
+<<set $speakChinese = false>>
+<<set $bus = false>>
+<<set $friend = false>>
+<<set $food = false>>
+<<set $class = false>>
+
+:: StoryCaption
+<div class="sidebar-stats">
+  <div class="stat-title">📊 麗莎的狀態</div>
+  <div class="stat-row">
+    <span class="stat-label">🎓 分數</span>
+    <span class="stat-value"><<= $score>> 分</span>
+  </div>
+  <div class="stat-row">
+    <span class="stat-label">🔥 積極度</span>
+    <span class="stat-hearts"><<if $energy gte 5>>❤️❤️❤️❤️❤️<<elseif $energy gte 4>>❤️❤️❤️❤️🤍<<elseif $energy gte 3>>❤️❤️❤️🤍🤍<<elseif $energy gte 2>>❤️❤️🤍🤍🤍<<elseif $energy gte 1>>❤️🤍🤍🤍🤍<<else>>🤍🤍🤍🤍🤍<</if>></span>
+  </div>
+  <div class="stat-bar-wrap">
+    <div class="stat-bar" style="width:<<= Math.min($energy * 20, 100)>>%"></div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-badge-title">🏆 成就</div>
+  <<if $speakChinese>><div class="stat-badge">💬 說中文</div><</if>>
+  <<if $food>><div class="stat-badge">🍢 勇嚐美食</div><</if>>
+  <<if $bus>><div class="stat-badge">🚌 交通達人</div><</if>>
+  <<if $friend>><div class="stat-badge">👫 交到朋友</div><</if>>
+  <<if $class>><div class="stat-badge">📣 課堂發言</div><</if>>
+  <<if not ($speakChinese or $food or $bus or $friend or $class)>><div class="stat-none">尚未解鎖</div><</if>>
+</div>
+
+:: StoryStylesheet [stylesheet]
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Playfair+Display:wght@600&display=swap');
+
+body {
+    background-color: #f5e6e4;
+    font-family: "Noto Serif TC", serif;
+    color: #4a2c2a;
+    line-height: 1.5;
+}
+
+#ui-bar {
+    background-color: #e8b4b0;
+    border-right: 2px solid #d4908a;
+}
+
+#ui-bar-body, #ui-bar-history, #ui-bar-jump {
+    color: #4a2c2a;
+}
+
+#story {
+    background-color: #fdf0ef;
+    border-radius: 18px;
+    padding: 36px;
+    max-width: 720px;
+    margin: 30px auto;
+    box-shadow: 0 6px 28px rgba(180,100,95,0.15);
+}
+
+.sidebar-stats {
+    background: #fdf0ef;
+    border: 2px solid #d4908a;
+    border-radius: 14px;
+    padding: 14px 12px;
+    margin: 10px 6px;
+}
+
+.stat-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #a0413d;
+    text-align: center;
+    border-bottom: 1px solid #e8b4b0;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 5px 0;
+}
+
+.stat-label { font-size: 12px; color: #7a3b38; }
+.stat-value { font-size: 13px; font-weight: bold; color: #a0413d; }
+.stat-hearts { font-size: 12px; letter-spacing: 1px; }
+
+.stat-bar-wrap {
+    background: #f0d0ce;
+    border-radius: 10px;
+    height: 7px;
+    margin: 4px 0 8px 0;
+    overflow: hidden;
+}
+
+.stat-bar {
+    background: linear-gradient(to right, #e8b4b0, #c0605a);
+    height: 100%;
+    border-radius: 10px;
+    min-width: 4px;
+}
+
+.stat-divider { border-top: 1px dashed #e8b4b0; margin: 8px 0 6px 0; }
+.stat-badge-title { font-size: 11px; color: #a06060; font-weight: bold; margin-bottom: 5px; }
+
+.stat-badge {
+    display: inline-block;
+    background: #f5c6c2;
+    color: #7a3b38;
+    border-radius: 10px;
+    padding: 2px 7px;
+    font-size: 11px;
+    margin: 2px 1px;
+}
+
+.stat-none { font-size: 11px; color: #c0a0a0; font-style: italic; }
+
+.banner-wrap {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    background: #e8b4b0;
+}
+
+.banner-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(80,30,28,0.1), rgba(80,30,28,0.6));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.banner-title {
+    font-family: "Playfair Display", serif;
+    font-size: 28px;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    letter-spacing: 3px;
+    text-align: center;
+    margin: 0;
+}
+
+.banner-sub {
+    color: #fde8e6;
+    font-size: 13px;
+    margin-top: 8px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    text-align: center;
+}
+
+.credit-block {
+    background: #fce9e7;
+    border-left: 4px solid #d4908a;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #7a3b38;
+    line-height: 1.6;
+}
+
+.credit-block .author { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+
+.desc-block {
+    background: #fce9e7;
+    border: 2px dashed #d4908a;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+}
+
+.desc-title {
+    font-family: "Playfair Display", serif;
+    font-size: 17px;
+    font-weight: bold;
+    color: #a0413d;
+    margin-bottom: 10px;
+}
+
+.desc-body { font-size: 14.5px; color: #5a3230; line-height: 1.7; }
+
+.desc-hint {
+    display: inline-block;
+    background: #d4908a;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.readme-page h2 {
+    font-family: "Playfair Display", serif;
+    color: #a0413d;
+    font-size: 20px;
+    margin: 24px 0 10px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e8b4b0;
+}
+
+.readme-page h2:first-child { margin-top: 0; }
+
+.readme-section {
+    background: #fce9e7;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: #5a3230;
+    line-height: 1.7;
+}
+
+.readme-tag {
+    display: inline-block;
+    background: #d4908a;
+    color: #fff;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    margin: 2px;
+}
+
+.readme-tag.green { background: #7a9e7e; }
+.readme-tag.blue  { background: #7a8fae; }
+
+.readme-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+.readme-table th { background: #e8b4b0; color: #4a2c2a; padding: 8px 10px; text-align: left; }
+.readme-table td { padding: 7px 10px; border-bottom: 1px solid #f0d0ce; color: #5a3230; vertical-align: top; }
+.readme-table tr:last-child td { border-bottom: none; }
+
+.scene {
+    width: 100%;
+    height: 200px;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: 0 3px 12px rgba(180,100,95,0.18);
+    background: #e8b4b0;
+}
+
+.scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+a.link-internal {
+    display: inline-block;
+    background: #d4908a;
+    color: #fff !important;
+    padding: 10px 18px;
+    margin: 6px 4px;
+    border-radius: 12px;
+    text-decoration: none !important;
+    font-size: 15px;
+    transition: background 0.2s, transform 0.1s;
+}
+
+a.link-internal:hover { background: #b96e68; transform: translateY(-1px); }
+
+.story-text p {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+}
+
+.q {
+    display: block;
+    font-weight: bold;
+    color: #a0413d;
+    margin: 16px 0 10px 0;
+    font-size: 15px;
+}
+
+details.voc { display: inline; }
+
+details.voc summary {
+    display: inline-block;
+    background: #f5c6c2;
+    color: #7a3b38;
+    border: none;
+    border-radius: 14px;
+    padding: 1px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    list-style: none;
+    vertical-align: middle;
+    transition: background 0.2s;
+}
+
+details.voc summary::-webkit-details-marker { display: none; }
+details.voc summary::before { content: "📖 "; font-size: 12px; }
+details.voc summary:hover { background: #d4908a; color: #fff; }
+details.voc[open] summary { background: #d4908a; color: #fff; }
+
+details.voc .vdef {
+    display: block;
+    background: #fdf0ef;
+    border: 1.5px solid #d4908a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 6px 0 10px 0;
+    font-size: 13px;
+    color: #5a3230;
+    line-height: 1.7;
+}
+
+details.voc .vdef .vpin { color: #a06060; font-size: 12px; display: block; }
+details.voc .vdef .vru { color: #7a5c8a; font-style: italic; font-size: 12px; display: block; margin-top: 4px; }
+
+.achievement { margin: 6px 0; font-size: 15px; color: #7a3b38; }
+
+.end-title {
+    text-align: center;
+    font-family: "Playfair Display", serif;
+    font-size: 26px;
+    color: #a0413d;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.end-score-box {
+    background: #fce9e7;
+    border: 2px solid #d4908a;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    text-align: center;
+}
+
+.end-score-num { font-size: 40px; font-weight: bold; color: #a0413d; }
+
+.end-achievement-box {
+    background: #fce9e7;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    line-height: 2;
+}
+
+:: ReadMe
+<div class="readme-page">
+
+<h2>📖 遊戲說明</h2>
+<div class="readme-section">
+本遊戲是一款互動式文字冒險遊戲，專為即將來台灣或已在台灣生活的外國留學生設計。玩家將扮演來自俄羅斯的留學生「麗莎」，透過模擬真實的台灣日常情境，練習生活應對能力與中文詞彙，同時認識台灣的文化與風俗。
+</div>
+
+<h2>🎯 遊戲目標</h2>
+<div class="readme-section">
+在十個生活關卡中做出選擇，累積分數並解鎖成就。<br><br>
+<span class="readme-tag">最高分數：95 分</span>
+<span class="readme-tag green">隱藏成就：5 個</span>
+<span class="readme-tag blue">關卡數量：10 關</span><br><br>
+積極嘗試、勇於開口，能獲得更多分數和積極度！
+</div>
+
+<h2>🕹️ 操作方式</h2>
+<div class="readme-section">
+點擊粉色按鈕選擇行動。遇到 <span class="readme-tag">📖 生詞</span> 標籤，點一下展開中文解釋＋拼音＋俄文，再點一下收起。左側欄位即時顯示分數、積極度與已解鎖成就。
+</div>
+
+<h2>📚 關卡總覽</h2>
+<div class="readme-section">
+<table class="readme-table">
+  <tr><th>關卡</th><th>情境</th><th>學習重點</th></tr>
+  <tr><td>第 1 天</td><td>搬入宿舍</td><td>建立人際關係</td></tr>
+  <tr><td>第 2 天</td><td>夜市初體驗</td><td>中文點餐、台灣小吃</td></tr>
+  <tr><td>第 3 天</td><td>搭公車去學校</td><td>悠遊卡、大眾交通</td></tr>
+  <tr><td>第 4 天</td><td>華語課自我介紹</td><td>中文口語表達</td></tr>
+  <tr><td>第 5 天</td><td>突然下雨</td><td>接受善意、隨機應變</td></tr>
+  <tr><td>第 6 天</td><td>便利商店</td><td>「加熱」等生活詞彙</td></tr>
+  <tr><td>第 7 天</td><td>廟宇文化體驗</td><td>台灣民俗信仰</td></tr>
+  <tr><td>第 8 天</td><td>獨自搭捷運</td><td>問路技巧</td></tr>
+  <tr><td>第 9 天</td><td>感冒去診所</td><td>台灣健保、就醫</td></tr>
+  <tr><td>第 10 天</td><td>咖啡廳點餐</td><td>內用／外帶</td></tr>
+</table>
+</div>
+
+<h2>🏆 隱藏成就</h2>
+<div class="readme-section">
+<span class="readme-tag green">💬 勇敢說中文</span>
+<span class="readme-tag green">🍢 勇嚐台灣美食</span>
+<span class="readme-tag green">🚌 交通達人</span>
+<span class="readme-tag green">👫 交到新朋友</span>
+<span class="readme-tag green">📣 課堂發言</span>
+</div>
+
+<h2>✍️ 製作資訊</h2>
+<div class="readme-section">
+<b>Author：</b>吳逸珊<br>
+<b>製作工具：</b>Twine 2 ＋ SugarCube 2<br>
+<b>設計理念：</b>希望每一位來台灣的留學生，都能透過這個小遊戲獲得面對陌生環境的勇氣與準備。台灣很溫暖，你一定可以的！🌸
+</div>
+
+</div>
+[[← 返回首頁->Start]]
+
+:: Start
+<div class="banner-wrap">
+  <img src="https://images.pexels.com/photos/34749806/pexels-photo-34749806.jpeg?auto=compress&w=1200" alt="台北街景">
+  <div class="banner-overlay">
+    <p class="banner-title">留學生在台灣的生活</p>
+    <p class="banner-sub">一個俄羅斯女孩的台灣冒險日記</p>
+  </div>
+</div>
+
+<div class="credit-block">
+  <div class="author">✍️ Author：吳逸珊</div>
+  [[📖 閱讀遊戲說明 ReadMe->ReadMe]]
+</div>
+
+<div class="desc-block">
+  <div class="desc-title">🌏 關於這個故事</div>
+  <div class="desc-body">
+    歡迎來到麗莎的台灣冒險日記！你將扮演來自俄羅斯的留學生「麗莎」，在台灣展開充滿驚喜的新生活。<br><br>
+    搭公車、逛夜市、上華語課、看醫生……每一個選擇都會影響你的分數與積極度！<br><br>
+    🗺️ 共 <b>10 個</b>生活關卡　🏆 共 <b>5 個</b>隱藏成就　💬 生詞點一下展開俄文解釋<br><br>
+    <span class="desc-hint">👉 做出你的選擇，看看你能得幾分！</span>
+  </div>
+</div>
+
+<div class="story-text">
+<p>你是來自俄羅斯的留學生「麗莎」，剛抵達台灣展開新生活。</p>
+<p>一切都是新的，一切都充滿挑戰……也充滿驚喜！</p>
+</div>
+
+[[開始旅程→->Day1]]
+
+:: Day1
+<div class="scene">
+  <img src="https://images.pexels.com/photos/4740580/pexels-photo-4740580.jpeg?auto=compress&w=1200" alt="宿舍">
+</div>
+
+<div class="story-text">
+<p>第一天。你剛搬進 <details class="voc"><summary>宿舍</summary><div class="vdef">學生住的地方<span class="vpin">sù shè</span><span class="vru">🇷🇺 общежитие — студенческое жильё</span></div></details>。</p>
+<p>室友小安熱情地來幫你整理房間，還帶了一盒 <details class="voc"><summary>鳳梨酥</summary><div class="vdef">台灣有名的點心，裡面有鳳梨餡<span class="vpin">fèng lí sū</span><span class="vru">🇷🇺 ананасный пирожок — знаменитый тайваньский сувенир</span></div></details> 當見面禮。</p>
+<p>她問你：「晚上要不要一起去 <details class="voc"><summary>夜市</summary><div class="vdef">晚上開的市場，有很多小吃和攤位<span class="vpin">yè shì</span><span class="vru">🇷🇺 ночной рынок — вечерний рынок с едой и товарами</span></div></details>？」</p>
+</div>
+
+<span class="q">你要怎麼回應？</span>
+
+[[跟小安去夜市->NightMarket]]
+[[說有點累，先休息->Rest]]
+
+:: Rest
+<div class="scene">
+  <img src="https://images.pexels.com/photos/4740580/pexels-photo-4740580.jpeg?auto=compress&w=1200" alt="宿舍休息">
+</div>
+
+<div class="story-text">
+<p>你婉拒了小安的邀請，決定先好好整理行李、休息。</p>
+<p>躺在床上，你打開手機看地圖，提前研究明天的 <details class="voc"><summary>公車</summary><div class="vdef">公共巴士<span class="vpin">gōng chē</span><span class="vru">🇷🇺 автобус — общественный транспорт</span></div></details> 路線。</p>
+<p>有備無患！明天一定能順利搭車。</p>
+</div>
+
+[[前往第二天->Day2]]
+
+:: NightMarket
+<div class="scene">
+  <img src="https://images.pexels.com/photos/23106810/pexels-photo-23106810.jpeg?auto=compress&w=1200" alt="台北饒河街夜市">
+</div>
+
+<div class="story-text">
+<p>夜市燈火通明，香氣四溢！</p>
+<p><details class="voc"><summary>臭豆腐</summary><div class="vdef">發酵過的豆腐，味道很特別，是台灣名小吃<span class="vpin">chòu dòu fu</span><span class="vru">🇷🇺 вонючий тофу — ферментированный тофу, знаменитая тайваньская закуска</span></div></details>、<details class="voc"><summary>珍珠奶茶</summary><div class="vdef">有珍珠（粉圓）的奶茶，台灣的代表飲料<span class="vpin">zhēn zhū nǎi chá</span><span class="vru">🇷🇺 пузырьковый чай — тайваньский чай с шариками тапиоки</span></div></details>、雞排……每一攤都讓你目不暇給。</p>
+<p>一位攤販阿姨熱情地用中文向你招手：「來來來，<details class="voc"><summary>試吃</summary><div class="vdef">免費嚐一口看看好不好吃<span class="vpin">shì chī</span><span class="vru">🇷🇺 попробовать бесплатно — дегустация еды</span></div></details>！」</p>
+</div>
+
+<span class="q">你要怎麼做？</span>
+
+<<link "鼓起勇氣用中文說謝謝">>
+    <<set $speakChinese = true>>
+    <<set $score += 10>>
+    <<set $energy += 1>>
+    <<goto "NightMarket_Chinese">>
+<</link>>
+
+[[用英文加手勢比劃->NightMarket_English]]
+
+:: NightMarket_Chinese
+<div class="scene">
+  <img src="https://images.pexels.com/photos/23106810/pexels-photo-23106810.jpeg?auto=compress&w=1200" alt="夜市攤販">
+</div>
+
+<div class="story-text">
+<p>你用不太標準的中文說：「謝謝阿姨！很好吃！」</p>
+<p>阿姨開心地哈哈大笑，多塞了一串給你，還說：「你中文說得很好！」</p>
+<p>小安在旁邊偷笑。+10分！</p>
+</div>
+
+[[繼續夜市冒險->NightMarket2]]
+
+:: NightMarket_English
+<div class="scene">
+  <img src="https://images.pexels.com/photos/23106810/pexels-photo-23106810.jpeg?auto=compress&w=1200" alt="夜市攤販">
+</div>
+
+<div class="story-text">
+<p>你用英文比手畫腳，阿姨雖然聽不懂，但猜出你的意思，笑著塞了一串給你。</p>
+<p>語言不通，但善意相通！</p>
+</div>
+
+[[繼續夜市冒險->NightMarket2]]
+
+:: NightMarket2
+<div class="scene">
+  <img src="https://images.pexels.com/photos/23106810/pexels-photo-23106810.jpeg?auto=compress&w=1200" alt="夜市小吃攤">
+</div>
+
+<div class="story-text">
+<p>走著走著，你看到一攤賣 <details class="voc"><summary>豬血糕</summary><div class="vdef">用豬血和糯米做成的台灣傳統小吃，沾花生粉和香菜吃<span class="vpin">zhū xuè gāo</span><span class="vru">🇷🇺 рисовый пирог со свиной кровью — традиционная тайваньская закуска</span></div></details>。</p>
+<p>小安問你：「要試試看嗎？」</p>
+<p>你看著那黑色的食物有點猶豫……</p>
+</div>
+
+<span class="q">你要怎麼選擇？</span>
+
+[[勇敢吃一口->NightMarket_Brave]]
+[[禮貌地說不用了->NightMarket_Skip]]
+
+:: NightMarket_Brave
+<div class="scene">
+  <img src="https://images.pexels.com/photos/23106810/pexels-photo-23106810.jpeg?auto=compress&w=1200" alt="夜市小吃">
+</div>
+
+<div class="story-text">
+<p>你閉上眼睛咬下去……</p>
+<p>欸？沾了 <details class="voc"><summary>花生粉</summary><div class="vdef">磨碎的花生，甜甜的，常用來配小吃<span class="vpin">huā shēng fěn</span><span class="vru">🇷🇺 арахисовый порошок — молотый арахис, сладкая приправа к закускам</span></div></details> 和香菜，味道比想像中好多了！</p>
+<p>小安驚喜地說：「你好勇敢！」+10分！</p>
+</div>
+
+<<set $food = true>>
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[前往第二天->Day2]]
+
+:: NightMarket_Skip
+<div class="scene">
+  <img src="https://images.pexels.com/photos/23106810/pexels-photo-23106810.jpeg?auto=compress&w=1200" alt="夜市飲料攤">
+</div>
+
+<div class="story-text">
+<p>你微笑搖頭，小安完全理解，帶你去買珍珠奶茶代替。</p>
+<p>第一次來台灣，慢慢嘗試就好！</p>
+</div>
+
+[[前往第二天->Day2]]
+
+:: Day2
+<div class="scene">
+  <img src="https://images.pexels.com/photos/34749806/pexels-photo-34749806.jpeg?auto=compress&w=1200" alt="台北街道公車">
+</div>
+
+<div class="story-text">
+<p>第二天早上，你要搭 <details class="voc"><summary>公車</summary><div class="vdef">公共巴士<span class="vpin">gōng chē</span><span class="vru">🇷🇺 автобус — городской автобус</span></div></details> 去學校 <details class="voc"><summary>報到</summary><div class="vdef">第一次去學校登記、確認身份<span class="vpin">bào dào</span><span class="vru">🇷🇺 регистрация — явиться для первой отметки в школе</span></div></details>。</p>
+<p>你站在公車 <details class="voc"><summary>站牌</summary><div class="vdef">路旁的公車停靠標誌，上面寫著路線和站名<span class="vpin">zhàn pái</span><span class="vru">🇷🇺 автобусная остановка</span></div></details> 前，看著密密麻麻的路線圖……</p>
+</div>
+
+<span class="q">你要怎麼搭車？</span>
+
+<<link "用悠遊卡直接刷卡上車">>
+    <<set $bus = true>>
+    <<set $score += 10>>
+    <<set $energy += 1>>
+    <<goto "Bus_Card">>
+<</link>>
+
+[[問旁邊的阿伯怎麼搭->Bus_Ask]]
+[[用現金投幣->Bus_Cash]]
+
+:: Bus_Card
+<div class="scene">
+  <img src="https://images.pexels.com/photos/34749806/pexels-photo-34749806.jpeg?auto=compress&w=1200" alt="刷卡上公車">
+</div>
+
+<div class="story-text">
+<p>你昨晚做了功課，事先買好 <details class="voc"><summary>悠遊卡</summary><div class="vdef">台灣的交通儲值卡，可以搭公車、捷運，也可以在便利商店付款<span class="vpin">yōu yóu kǎ</span><span class="vru">🇷🇺 карта EasyCard</span></div></details>。</p>
+<p>刷卡上車，找到位子，窗外台北街景緩緩流過。</p>
+<p>像個在地人！+10分！</p>
+</div>
+
+[[抵達學校->Day3_Class]]
+
+:: Bus_Ask
+<div class="scene">
+  <img src="https://images.pexels.com/photos/34749806/pexels-photo-34749806.jpeg?auto=compress&w=1200" alt="公車站">
+</div>
+
+<div class="story-text">
+<p>你用不太流利的中文問旁邊的阿伯：「<details class="voc"><summary>請問</summary><div class="vdef">有禮貌地問問題時說的開頭語<span class="vpin">qǐng wèn</span><span class="vru">🇷🇺 извините, пожалуйста</span></div></details>……這台車去……大學？」</p>
+<p>阿伯熱心地掏出手機幫你查，下車前說：「到了喔！加油！」</p>
+<p>台灣人好熱情！+10分！</p>
+</div>
+
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[抵達學校->Day3_Class]]
+
+:: Bus_Cash
+<div class="scene">
+  <img src="https://images.pexels.com/photos/34749806/pexels-photo-34749806.jpeg?auto=compress&w=1200" alt="公車站投幣">
+</div>
+
+<div class="story-text">
+<p>你慌慌張張地在包包裡找 <details class="voc"><summary>零錢</summary><div class="vdef">小額硬幣<span class="vpin">líng qián</span><span class="vru">🇷🇺 мелочь</span></div></details>，司機好心等你，後面的乘客也沒人催促。</p>
+<p>順利上車了，不過下次還是買悠遊卡比較方便！</p>
+</div>
+
+[[抵達學校->Day3_Class]]
+
+:: Day3_Class
+<div class="scene">
+  <img src="https://images.pexels.com/photos/8197545/pexels-photo-8197545.jpeg?auto=compress&w=1200" alt="大學教室">
+</div>
+
+<div class="story-text">
+<p>你走進教室，今天是第一堂「<details class="voc"><summary>華語口語</summary><div class="vdef">練習說中文的課程<span class="vpin">huá yǔ kǒu yǔ</span><span class="vru">🇷🇺 устный китайский язык</span></div></details>」課。</p>
+<p>老師請每位同學用中文做 <details class="voc"><summary>自我介紹</summary><div class="vdef">介紹自己是誰、從哪裡來<span class="vpin">zì wǒ jiè shào</span><span class="vru">🇷🇺 самопрезентация</span></div></details>。輪到你了……</p>
+</div>
+
+<span class="q">你要怎麼做？</span>
+
+<<link "用準備好的中文介紹自己">>
+    <<set $class = true>>
+    <<set $score += 15>>
+    <<set $energy += 1>>
+    <<goto "Class_Chinese">>
+<</link>>
+
+[[緊張之下說成英文->Class_English]]
+[[請老師讓你先跳過->Class_Skip]]
+
+:: Class_Chinese
+<div class="scene">
+  <img src="https://images.pexels.com/photos/8197545/pexels-photo-8197545.jpeg?auto=compress&w=1200" alt="課堂發言">
+</div>
+
+<div class="story-text">
+<p>你站起來，深吸一口氣：</p>
+<p>「大家好，我叫麗莎，我從俄羅斯來，我喜歡吃珍珠奶茶……還有臭豆腐。」</p>
+<p>全班哄堂大笑，但是友善的那種！老師鼓掌說：「說得很好！」+15分！</p>
+</div>
+
+[[下課後->Day4_Rain]]
+
+:: Class_English
+<div class="scene">
+  <img src="https://images.pexels.com/photos/8197545/pexels-photo-8197545.jpeg?auto=compress&w=1200" alt="教室">
+</div>
+
+<div class="story-text">
+<p>緊張之下你脫口說出英文，老師微笑說沒關係，鼓勵你下次試試中文。</p>
+<p>同學們都投來友善的眼神，一個女生悄悄遞給你一張中文自我介紹的範本紙條。</p>
+</div>
+
+[[下課後->Day4_Rain]]
+
+:: Class_Skip
+<div class="scene">
+  <img src="https://images.pexels.com/photos/8197545/pexels-photo-8197545.jpeg?auto=compress&w=1200" alt="教室">
+</div>
+
+<div class="story-text">
+<p>老師點點頭讓你先觀摩，等到最後才讓你做簡短介紹。</p>
+<p>「沒關係，慢慢來！」老師溫柔地說。</p>
+</div>
+
+[[下課後->Day4_Rain]]
+
+:: Day4_Rain
+<div class="scene">
+  <img src="https://images.pexels.com/photos/5933360/pexels-photo-5933360.jpeg?auto=compress&w=1200" alt="下雨天撐傘">
+</div>
+
+<div class="story-text">
+<p>下課走出校門，突然下起 <details class="voc"><summary>傾盆大雨</summary><div class="vdef">非常大的雨，像從盆子倒下來一樣<span class="vpin">qīng pén dà yǔ</span><span class="vru">🇷🇺 проливной дождь</span></div></details>！</p>
+<p>你忘了帶傘，站在屋簷下不知如何是好。</p>
+<p>旁邊一個同學小明撐著傘走過來：「要一起走嗎？我可以送你到宿舍。」</p>
+</div>
+
+<span class="q">你要怎麼回應？</span>
+
+<<link "感謝接受好意，一起走">>
+    <<set $friend = true>>
+    <<set $score += 10>>
+    <<set $energy += 1>>
+    <<goto "Rain_Accept">>
+<</link>>
+
+[[去便利商店買一把傘->Rain_Convenience]]
+
+:: Rain_Accept
+<div class="scene">
+  <img src="https://images.pexels.com/photos/5933360/pexels-photo-5933360.jpeg?auto=compress&w=1200" alt="共撐雨傘">
+</div>
+
+<div class="story-text">
+<p>你們共撐一把傘，邊走邊聊，發現彼此都喜歡動漫！</p>
+<p>你多了一個新朋友，還約好週末一起去逛書店。+10分！</p>
+</div>
+
+[[前往第五天->Day5_Convenience]]
+
+:: Rain_Convenience
+<div class="scene">
+  <img src="https://images.pexels.com/photos/4177708/pexels-photo-4177708.jpeg?auto=compress&w=1200" alt="便利商店">
+</div>
+
+<div class="story-text">
+<p>你衝進附近的 <details class="voc"><summary>便利商店</summary><div class="vdef">24小時開的小超市，在台灣非常多，如7-Eleven、全家<span class="vpin">biàn lì shāng diàn</span><span class="vru">🇷🇺 круглосуточный магазин</span></div></details>，買了一把印有台灣黑熊的可愛雨傘。</p>
+<p>店員貼心地幫你把傘套裝好，笑著說：「小心喔！」</p>
+</div>
+
+[[前往第五天->Day5_Convenience]]
+
+:: Day5_Convenience
+<div class="scene">
+  <img src="https://images.pexels.com/photos/4177708/pexels-photo-4177708.jpeg?auto=compress&w=1200" alt="便利商店內部">
+</div>
+
+<div class="story-text">
+<p>台灣的便利商店讓你嘆為觀止——可以 <details class="voc"><summary>繳費</summary><div class="vdef">付帳單，例如水電費、學費<span class="vpin">jiǎo fèi</span><span class="vru">🇷🇺 оплата счетов</span></div></details>、寄包裹、列印、甚至吃熱食！</p>
+<p>你拿了一個三明治走到櫃台，店員微笑問：「需要 <details class="voc"><summary>加熱</summary><div class="vdef">用微波爐把食物加熱變熱<span class="vpin">jiā rè</span><span class="vru">🇷🇺 разогреть</span></div></details> 嗎？」</p>
+<p>你愣住了，不確定什麼意思……</p>
+</div>
+
+<span class="q">你要怎麼回應？</span>
+
+[[點頭說好，看看會發生什麼->Convenience_Yes]]
+[[誠實說聽不懂，請他再說一次->Convenience_Ask]]
+
+:: Convenience_Yes
+<div class="scene">
+  <img src="https://images.pexels.com/photos/4177708/pexels-photo-4177708.jpeg?auto=compress&w=1200" alt="便利商店加熱食品">
+</div>
+
+<div class="story-text">
+<p>店員把三明治放進微波爐加熱，熱呼呼地遞給你。</p>
+<p>原來「加熱」就是 warm it up！你學到了一個新生活詞彙。</p>
+</div>
+
+[[前往第六天->Day6_Temple]]
+
+:: Convenience_Ask
+<div class="scene">
+  <img src="https://images.pexels.com/photos/4177708/pexels-photo-4177708.jpeg?auto=compress&w=1200" alt="便利商店店員">
+</div>
+
+<div class="story-text">
+<p>你誠實說：「<details class="voc"><summary>對不起</summary><div class="vdef">道歉或打擾別人時說的話<span class="vpin">duì bu qǐ</span><span class="vru">🇷🇺 извините</span></div></details>，我不太懂……可以再說一次嗎？」</p>
+<p>店員笑著做出微波爐的手勢，你終於搞懂了！</p>
+<p>勇於開口問，才是學語言最快的方法！+10分！</p>
+</div>
+
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[前往第六天->Day6_Temple]]
+
+:: Day6_Temple
+<div class="scene">
+  <img src="https://images.pexels.com/photos/10888545/pexels-photo-10888545.jpeg?auto=compress&w=1200" alt="台灣廟宇">
+</div>
+
+<div class="story-text">
+<p>週末，小安帶你去附近的 <details class="voc"><summary>廟宇</summary><div class="vdef">台灣人拜拜、祈禱的宗教場所<span class="vpin">miào yǔ</span><span class="vru">🇷🇺 храм</span></div></details> 參觀。</p>
+<p>廟裡香煙裊裊，信徒們 <details class="voc"><summary>雙手合十</summary><div class="vdef">兩手掌心合在一起，是祈禱時的姿勢<span class="vpin">shuāng shǒu hé shí</span><span class="vru">🇷🇺 сложить ладони вместе</span></div></details> 虔誠祈禱。</p>
+<p>小安問：「要不要跟著 <details class="voc"><summary>拜拜</summary><div class="vdef">向神明祈禱，表達敬意和願望<span class="vpin">bài bài</span><span class="vru">🇷🇺 молиться богам</span></div></details>，體驗看看？」</p>
+</div>
+
+<span class="q">你要怎麼選擇？</span>
+
+[[跟著拜拜，體驗台灣文化->Temple_Join]]
+[[在旁邊靜靜觀察、拍照->Temple_Watch]]
+
+:: Temple_Join
+<div class="scene">
+  <img src="https://images.pexels.com/photos/10888545/pexels-photo-10888545.jpeg?auto=compress&w=1200" alt="廟宇祈禱">
+</div>
+
+<div class="story-text">
+<p>你學著小安的樣子，雙手合十，在心裡許了一個願望——希望這學期能學好中文。</p>
+<p>廟裡的阿嬤對你微笑說：「你誠心就好！」</p>
+<p>文化體驗達成！+10分！</p>
+</div>
+
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[前往第七天->Day7_MRT]]
+
+:: Temple_Watch
+<div class="scene">
+  <img src="https://images.pexels.com/photos/10888545/pexels-photo-10888545.jpeg?auto=compress&w=1200" alt="廟宇觀察">
+</div>
+
+<div class="story-text">
+<p>你靜靜地在旁邊觀察，感受廟宇莊嚴的氣氛，拍下幾張美麗的照片。</p>
+<p>這是在俄羅斯完全看不到的景象，讓你深深感受到台灣文化的獨特之處。</p>
+</div>
+
+[[前往第七天->Day7_MRT]]
+
+:: Day7_MRT
+<div class="scene">
+  <img src="https://images.pexels.com/photos/35568025/pexels-photo-35568025.jpeg?auto=compress&w=1200" alt="捷運站">
+</div>
+
+<div class="story-text">
+<p>你第一次獨自搭 <details class="voc"><summary>捷運</summary><div class="vdef">台北的地下鐵路系統，快速又方便<span class="vpin">jié yùn</span><span class="vru">🇷🇺 метро</span></div></details> 去信義區逛街！</p>
+<p>進站後你發現……你不確定要搭哪個方向。</p>
+</div>
+
+<span class="q">你要怎麼辦？</span>
+
+[[打開手機 Google Maps 導航->MRT_App]]
+[[走到站務人員窗口問路->MRT_Staff]]
+[[跟著人潮走，靠運氣->MRT_Crowd]]
+
+:: MRT_App
+<div class="scene">
+  <img src="https://images.pexels.com/photos/35568025/pexels-photo-35568025.jpeg?auto=compress&w=1200" alt="捷運月台">
+</div>
+
+<div class="story-text">
+<p>你打開 Google Maps，輸入目的地，跟著導航走。</p>
+<p>順利找到正確 <details class="voc"><summary>月台</summary><div class="vdef">捷運或火車停靠、乘客上下車的地方<span class="vpin">yuè tái</span><span class="vru">🇷🇺 платформа</span></div></details>，準時抵達信義區！</p>
+<p>現代科技真是留學生的好朋友。+10分！</p>
+</div>
+
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[前往第八天->Day8_Sick]]
+
+:: MRT_Staff
+<div class="scene">
+  <img src="https://images.pexels.com/photos/35568025/pexels-photo-35568025.jpeg?auto=compress&w=1200" alt="捷運站務人員">
+</div>
+
+<div class="story-text">
+<p>你走向 <details class="voc"><summary>站務人員</summary><div class="vdef">捷運站裡幫助乘客的工作人員<span class="vpin">zhàn wù rén yuán</span><span class="vru">🇷🇺 сотрудник станции</span></div></details>，用中英文夾雜問路。</p>
+<p>站務人員非常有耐心，親自帶你走到正確月台入口。</p>
+<p>台灣的服務精神讓你十分感動！+10分！</p>
+</div>
+
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[前往第八天->Day8_Sick]]
+
+:: MRT_Crowd
+<div class="scene">
+  <img src="https://images.pexels.com/photos/35568025/pexels-photo-35568025.jpeg?auto=compress&w=1200" alt="捷運車廂">
+</div>
+
+<div class="story-text">
+<p>你跟著人群走，結果搭反方向了……</p>
+<p>在下一站出來重新搭，多花了二十分鐘，但也意外發現一家好看的咖啡廳。</p>
+<p>迷路也有迷路的收穫！</p>
+</div>
+
+[[前往第八天->Day8_Sick]]
+
+:: Day8_Sick
+<div class="scene">
+  <img src="https://images.pexels.com/photos/7659873/pexels-photo-7659873.jpeg?auto=compress&w=1200" alt="診所">
+</div>
+
+<div class="story-text">
+<p>你感冒了，頭痛鼻塞，需要去看醫生。</p>
+<p>但你完全不知道台灣的 <details class="voc"><summary>健保</summary><div class="vdef">全民健康保險，台灣人看病費用很便宜就是因為有健保<span class="vpin">jiàn bǎo</span><span class="vru">🇷🇺 медицинская страховка</span></div></details> 怎麼運作……</p>
+</div>
+
+<span class="q">你要怎麼辦？</span>
+
+[[請小安陪你去診所->Sick_Friend]]
+[[自己查健保和診所的使用方法->Sick_Research]]
+[[先去便利商店買感冒藥撐著->Sick_Medicine]]
+
+:: Sick_Friend
+<div class="scene">
+  <img src="https://images.pexels.com/photos/7659873/pexels-photo-7659873.jpeg?auto=compress&w=1200" alt="診所看診">
+</div>
+
+<div class="story-text">
+<p>小安二話不說陪你去附近的 <details class="voc"><summary>診所</summary><div class="vdef">小型的醫療機構，看一般感冒、小病很方便<span class="vpin">zhěn suǒ</span><span class="vru">🇷🇺 клиника</span></div></details>，幫你 <details class="voc"><summary>掛號</summary><div class="vdef">去醫院或診所看病前先登記預約<span class="vpin">guà hào</span><span class="vru">🇷🇺 регистрация у врача</span></div></details>、翻譯症狀給醫生聽。</p>
+<p>健保費用只需要一百五十元，你驚訝得下巴差點掉下來！+10分！</p>
+</div>
+
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[前往第九天->Day9_Cafe]]
+
+:: Sick_Research
+<div class="scene">
+  <img src="https://images.pexels.com/photos/7659873/pexels-photo-7659873.jpeg?auto=compress&w=1200" alt="健保查詢">
+</div>
+
+<div class="story-text">
+<p>你查了留學生辦健保的方式，發現只要在台灣待超過六個月就能加入全民健保。</p>
+<p>你記下診所流程，順利完成看診，還學會了「掛號」、「<details class="voc"><summary>看診</summary><div class="vdef">醫生幫你檢查身體、了解病情<span class="vpin">kàn zhěn</span><span class="vru">🇷🇺 приём у врача</span></div></details>」、「<details class="voc"><summary>領藥</summary><div class="vdef">看完診後去藥局拿藥<span class="vpin">lǐng yào</span><span class="vru">🇷🇺 получить лекарство</span></div></details>」。+10分！</p>
+</div>
+
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[前往第九天->Day9_Cafe]]
+
+:: Sick_Medicine
+<div class="scene">
+  <img src="https://images.pexels.com/photos/4177708/pexels-photo-4177708.jpeg?auto=compress&w=1200" alt="便利商店買感冒藥">
+</div>
+
+<div class="story-text">
+<p>你在便利商店買了 <details class="voc"><summary>感冒藥</summary><div class="vdef">治療感冒症狀的藥，如頭痛、鼻塞、發燒<span class="vpin">gǎn mào yào</span><span class="vru">🇷🇺 лекарство от простуды</span></div></details>，撐了兩天，症狀慢慢好轉了。</p>
+<p>不過下次還是要早點去診所——台灣全民健保看診真的很便宜！</p>
+</div>
+
+[[前往第九天->Day9_Cafe]]
+
+:: Day9_Cafe
+<div class="scene">
+  <img src="https://images.pexels.com/photos/28743864/pexels-photo-28743864.jpeg?auto=compress&w=1200" alt="咖啡廳">
+</div>
+
+<div class="story-text">
+<p>你在學校附近發現一間超美的老宅咖啡廳，走進去想喝杯咖啡放鬆一下。</p>
+<p>店員微笑問：「請問 <details class="voc"><summary>內用</summary><div class="vdef">在店裡坐著吃／喝，英文是 dine in<span class="vpin">nèi yòng</span><span class="vru">🇷🇺 в зале</span></div></details> 還是 <details class="voc"><summary>外帶</summary><div class="vdef">打包帶走，英文是 take away<span class="vpin">wài dài</span><span class="vru">🇷🇺 с собой</span></div></details>？」</p>
+<p>你愣住了……</p>
+</div>
+
+<span class="q">你要怎麼回應？</span>
+
+[[猜測意思，回答「內用」->Cafe_Inside]]
+[[坦白說聽不懂，請他用英文說->Cafe_Ask]]
+
+:: Cafe_Inside
+<div class="scene">
+  <img src="https://images.pexels.com/photos/28743864/pexels-photo-28743864.jpeg?auto=compress&w=1200" alt="咖啡廳內用">
+</div>
+
+<div class="story-text">
+<p>你猜對了！「內用」就是 dine in，「外帶」是 take away。</p>
+<p>你找了個靠窗的位子，點了一杯 <details class="voc"><summary>拿鐵</summary><div class="vdef">牛奶咖啡，義大利文 latte，台灣咖啡廳很常見<span class="vpin">ná tiě</span><span class="vru">🇷🇺 латте</span></div></details>，安靜地寫作業。</p>
+<p>陽光灑進來，這一刻很美。+10分！</p>
+</div>
+
+<<set $score += 10>>
+<<set $energy += 1>>
+
+[[前往最終日->Day10_Final]]
+
+:: Cafe_Ask
+<div class="scene">
+  <img src="https://images.pexels.com/photos/28743864/pexels-photo-28743864.jpeg?auto=compress&w=1200" alt="咖啡廳點餐">
+</div>
+
+<div class="story-text">
+<p>你說：「不好意思，我是 <details class="voc"><summary>留學生</summary><div class="vdef">到外國念書的學生<span class="vpin">liú xué shēng</span><span class="vru">🇷🇺 иностранный студент</span></div></details>，這個詞我不太懂……」</p>
+<p>店員立刻切換成英文：「Oh! Dine in or take away?」</p>
+<p>原來「內用」就是 dine in，「外帶」就是 take away。台灣年輕人英文都不錯！</p>
+</div>
+
+[[前往最終日->Day10_Final]]
+
+:: Day10_Final
+<div class="scene">
+  <img src="https://images.pexels.com/photos/34749806/pexels-photo-34749806.jpeg?auto=compress&w=1200" alt="台北夜景">
+</div>
+
+<div class="story-text">
+<p>一個月過去了。</p>
+<p>你站在宿舍窗邊，望著台北閃爍的夜景，心裡湧起說不出的感動。</p>
+<p>你學會搭公車和捷運，去過夜市、廟宇，獨自看過醫生，也交到了真心的朋友。</p>
+<p>台灣，比你想像的更溫暖。</p>
+</div>
+
+[[看看你的成績->End]]
+
+:: End
+<div class="end-title">✨ 第一章結束 ✨</div>
+
+<div class="end-score-box">
+  <div style="font-size:15px;color:#7a3b38;margin-bottom:6px;">🎓 最終分數</div>
+  <div class="end-score-num"><<= $score>> 分</div>
+  <div style="margin-top:10px;font-size:15px;">🔥 積極度　<<if $energy gte 5>>❤️❤️❤️❤️❤️<<elseif $energy gte 4>>❤️❤️❤️❤️🤍<<elseif $energy gte 3>>❤️❤️❤️🤍🤍<<elseif $energy gte 2>>❤️❤️🤍🤍🤍<<elseif $energy gte 1>>❤️🤍🤍🤍🤍<<else>>🤍🤍🤍🤍🤍<</if>></div>
+</div>
+
+<<if $score gte 80>>
+<p>🌟 台灣通！你完全融入台灣生活，中文突飛猛進，新朋友也交了一堆！</p>
+<<elseif $score gte 55>>
+<p>😊 適應良好！偶爾遇到困難，但你總是想辦法解決，越來越有自信了。</p>
+<<elseif $score gte 30>>
+<p>🙂 慢慢來！台灣生活有點挑戰，但你已經跨出了勇敢的第一步。</p>
+<<else>>
+<p>💪 剛起步！沒關係，每個留學生都是這樣開始的，繼續加油！</p>
+<</if>>
+
+<div class="end-achievement-box">
+<b>🏆 解鎖的成就</b><br><br>
+<<if $speakChinese>><div class="achievement">✅ 勇敢開口說中文！</div><</if>>
+<<if $food>><div class="achievement">✅ 挑戰台灣特色美食！</div><</if>>
+<<if $bus>><div class="achievement">✅ 熟練使用大眾交通！</div><</if>>
+<<if $friend>><div class="achievement">✅ 交到了新朋友！</div><</if>>
+<<if $class>><div class="achievement">✅ 在課堂上勇敢發言！</div><</if>>
+<<if not ($speakChinese or $food or $bus or $friend or $class)>><div style="color:#c0a0a0;font-style:italic;font-size:14px;">這次沒有解鎖成就，再試一次吧！</div><</if>>
+</div>
+
+[[再玩一次->Start]]
